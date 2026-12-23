@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!package.json
+!bot.mjs
+!config.mjs
+!post.mjs
+!test.mjs
