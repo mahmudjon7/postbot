@@ -20,6 +20,8 @@ export function link(s){
   if(!m||/^(share|proxy|socks|login|addstickers|joinchat|confirmphone|invoice|boost|giftcode|contact|addlist|resolve|iv|addemoji|addtheme|setlanguage|telegram|instantview)$/i.test(m[1]))return null
   return 'https://t.me/'+m[1]
 }
+const newPostButton='📝 Post tayyorlash'
+const menu={keyboard:[[{text:newPostButton}]],resize_keyboard:true,is_persistent:true,one_time_keyboard:false}
 const prompts=['Post matnini yuboring ✍️','Kanal yoki bot havolasini yuboring. Masalan, @tabrikora_bot','Tugma nomini yozing. Masalan, «Botga kirish»']
 const keyboard=(url,label)=>({inline_keyboard:[[{text:label,url}]]})
 const preview={is_disabled:true}
@@ -51,9 +53,9 @@ export function openBot(path,inline=true,cfg=defaults,username='PostBezaBot'){
   const m=update.message
   if(!m||m.chat.type!=='private'||m.from?.is_bot)return []
   const uid=m.chat.id,s=(m.text??m.caption??'').trim(),photo=m.photo?.at(-1)?.file_id,out=[]
-  const say=(text,reply_markup)=>out.push(['sendMessage',{chat_id:uid,text,link_preview_options:preview,reply_markup}])
+  const say=(text,reply_markup=menu)=>out.push(['sendMessage',{chat_id:uid,text,link_preview_options:preview,reply_markup}])
   if(!s&&!photo)return []
-  if(m.text&&/^\/(start|new|cancel)(@\w+)?$/i.test(s)){clear.run(uid);say(s.startsWith('/cancel')?'Bekor qilindi. Yangi post uchun /new':'🖼 Avval post uchun rasm yuboring. Rasmsiz davom etish uchun /skip ni bosing.');return out}
+  if(m.text&&(s===newPostButton||/^\/(start|new|cancel)(@\w+)?$/i.test(s))){clear.run(uid);say(s.startsWith('/cancel')?'Bekor qilindi. Yangi post uchun «Post tayyorlash» tugmasini bosing.':'🖼 Avval post uchun rasm yuboring. Rasmsiz davom etish uchun /skip ni bosing.');return out}
   let p=get.get(uid)
   if(p&&p.ts<now-draftMs){clear.run(uid);p=null}
   if(blocked([p?.body,p?.url,s].filter(Boolean).join(' '),cfg)){clear.run(uid);return []}
@@ -81,7 +83,7 @@ export function openBot(path,inline=true,cfg=defaults,username='PostBezaBot'){
     const reply_markup=keyboard(p.url,s)
     if(p.photo)out.push(['sendPhoto',{chat_id:uid,photo:p.photo,caption:text,reply_markup}])
     else say(text,reply_markup)
-    if(inline && cfg.inline)say('Post tayyor. Ulashish uchun chatni tanlang, so‘ng postni bosing. Yangi post uchun /new',{inline_keyboard:[[{text:'Ulashish ↗',switch_inline_query_chosen_chat:{query:id,allow_user_chats:true,allow_group_chats:true,allow_channel_chats:true}}]]})
+    if(inline && cfg.inline)say('Post tayyor. Ulashish uchun chatni tanlang, so‘ng postni bosing. Yangi post uchun «Post tayyorlash» tugmasini bosing.',{inline_keyboard:[[{text:'Ulashish ↗',switch_inline_query_chosen_chat:{query:id,allow_user_chats:true,allow_group_chats:true,allow_channel_chats:true}}]]})
   }
   return out
  }

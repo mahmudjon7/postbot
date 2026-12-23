@@ -88,3 +88,19 @@ test('rasm, imzo, ulashish va filtr',()=>{
  assert.equal(msg('Bosish')[0][0],'sendMessage')
  bot.close()
 })
+
+test('Doimiy menyu va yangi post',()=>{
+ bot=openBot(':memory:',false)
+ const menu=msg('/start')[0][1].reply_markup
+ assert.equal(menu.is_persistent,true)
+ const button=menu.keyboard[0][0].text
+ assert.equal(button,'📝 Post tayyorlash')
+ msg('Eski matn');msg('@kanalim')
+ assert.match(msg(button)[0][1].text,/rasm/)
+ msg('/skip');msg('Yangi matn');msg('@kanalim')
+ const post=msg('Kirish')[0][1]
+ assert.match(post.text,/^Yangi matn/)
+ assert.equal(post.reply_markup.inline_keyboard[0][0].text,'Kirish')
+ assert.match(msg(button)[0][1].text,/rasm/)
+ bot.close()
+})
